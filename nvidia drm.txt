@@ -1,0 +1,57 @@
+Arch Linux üzerinde NVIDIA sürücülerinde KMS (Kernel Mode Setting) ve nvidia-drm modülünü etkinleştirmek için aşağıdaki adımları sırasıyla uygulayabilirsiniz:
+
+Adım 1: Kernel Parametrelerini Ekleyin
+NVIDIA DRM'yi erken başlatma aşamasında (early KMS) aktif hale getirmek için kernel parametrelerini eklemelisiniz.
+
+Kullandığınız bootloader'a göre (örneğin GRUB veya systemd-boot) aşağıdaki parametreyi ekleyin:
+
+Plaintext
+nvidia_drm.modeset=1 nvidia_drm.fbdev=1
+
+GRUB kullanıyorsanız:
+
+/etc/default/grub dosyasını bir metin düzenleyici ile açın:
+
+Bash
+sudo nano /etc/default/grub
+
+GRUB_CMDLINE_LINUX_DEFAULT satırını bulup yukarıdaki parametreleri ekleyin:
+
+Plaintext
+GRUB_CMDLINE_LINUX_DEFAULT="loglevel=3 quiet nvidia_drm.modeset=1 nvidia_drm.fbdev=1"
+
+Dosyayı kaydedip çıktıktan sonra GRUB yapılandırmasını güncelleyin:
+
+Bash
+sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+Adım 2: Initramfs (Erken Başlangıç) Modüllerini Ayarlayın
+NVIDIA sürücülerinin sistem açılışının en başında (initramfs aşamasında) yüklenmesi için /etc/mkinitcpio.conf dosyasını düzenlemeniz gerekir.
+
+Dosyayı açın:
+
+Bash
+sudo nano /etc/mkinitcpio.conf
+
+MODULES= satırını bulun ve içine sırasıyla nvidia, nvidia_modeset, nvidia_uvm ve nvidia_drm modüllerini ekleyin:
+
+Plaintext
+MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm)
+
+Dosyayı kaydedip kapattıktan sonra initramfs imajını yeniden oluşturun:
+
+Bash
+sudo mkinitcpio -P
+
+Adım 3: Sistemi Yeniden Başlatın
+Yapılandırmaların geçerli olması için bilgisayarınızı yeniden başlatın:
+
+Bash
+systemctl reboot
+
+Yeniden başladıktan sonra terminale şu komutu yazarak KMS'nin aktif olup olmadığını doğrulayabilirsiniz:
+
+Bash
+cat /sys/module/nvidia_drm/parameters/modeset
+
+Çıktının Y (Yes) olması, KMS'nin başarıyla aktifleştiğini gösterir.

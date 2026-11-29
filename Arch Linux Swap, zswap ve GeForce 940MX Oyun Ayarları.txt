@@ -1,0 +1,54 @@
+1. Adım: SSD Üzerinde 8 GB Swap Dosyası Oluşturma
+Eğer halihazırda bir swap alanınız yoksa (kontrol etmek için terminalde swapon --show yazabilirsiniz), 240 GB SSD'nizde 8 GB'lık bir alan ayıralım. (Not: Btrfs dosya sistemi kullanıyorsanız komutlar farklıdır; standart ext4 varsayılmıştır).
+
+bash
+
+1. 8 GB boyutunda swap dosyası oluşturun
+sudo mkswap -U clear --size 8G --file /swapfile
+
+2. Dosyayı etkinleştirin
+sudo swapon /swapfile
+
+3. Sistem yeniden başladığında otomatik açılması için fstab dosyasına ekleyin
+echo '/swapfile none swap defaults 0 0' | sudo tee -a /etc/fstab
+
+2. Adım: zswap Yapılandırması ve Aktifleştirme
+Arch Linux çekirdeğinde zswap varsayılan olarak açıktır ancak algoritma ve havuz boyutunu oyun için özelleştirmemiz gerekir. 
+i5-7200U işlemcinize yük bindirmemek için en hızlı algoritma olan lz4'ü kullanacağız.
+
+Kullandığınız önyükleyiciye (Bootloader) göre aşağıdaki ayarı yapın:
+
+• GRUB kullanıyorsanız: /etc/default/grub dosyasını açın (sudo nano /etc/default/grub) ve GRUB_CMDLINE_LINUX_DEFAULT 
+satırının tırnak işaretleri içine şu parametreleri ekleyin:
+
+text zswap.enabled=1 zswap.compressor=lz4 zswap.max_pool_percent=20 zswap.zpool=zsmalloc
+
+Ardından GRUB'u güncelleyin:
+
+bash sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+• systemd-boot kullanıyorsanız: /boot/loader/entries/arch.conf (veya ilgili giriş dosyanız) içindeki options satırının sonuna aynı parametreleri ekleyin.
+
+3. Adım: Bellek (Swappiness) İnce Ayarı
+Sistemin gereksiz yere diske yazmasını engellemek ve zswap'ı verimli kullanmak için sysctl ayarı yapın:
+
+bash echo 'vm.swappiness=60' | sudo tee /etc/sysctl.d/99-swappiness.conf && echo 'vm.vfs_cache_pressure=50' | sudo tee -a /etc/sysctl.d/99-swappiness.conf && sudo sysctl --system
+
+4. Adım: GeForce 940MX (2 GB) İçin Kritik Oyun Ayarları
+940MX kartınız Maxwell mimarilidir ve 2 GB VRAM kapasitesi Jedi: Fallen Order için en büyük darboğazdır. 
+VRAM dolduğunda oyun sistem RAM'inden çalmaya başlar. Bunu yönetmek için:
+
+1. Sürücü Kontrolü: Arch üzerinde nvidia veya nvidia-dkms paketinin kurulu olduğundan emin olun. (940MX güncel sürücülerle tam uyumludur).
+
+2. GameMode ve MangoHud Kurulumu:
+
+bash sudo pacman -S gamemode lib32-gamemode mangohud lib32-mangohud
+
+3. Steam Başlatma Seçenekleri (Çok Önemli): Steam'de oyuna sağ tıklayıp Özellikler > Başlatma Seçenekleri kısmına şu kodu yapıştırın:
+
+bash DXVK_STATE_CACHE=1 gamemoderun %command%
+
+• Oyun İçi Ayarlar: Çözünürlüğü 720p (1280x720), tüm grafikleri Low (Düşük) ve dinamik çözünürlük ölçeklendirmesini (Dynamic Resolution) Açık tutun. 
+Bu sayede 2 GB VRAM sınırını aşmadan akıcı bir deneyim elde edersiniz.
+
+(Not: Tüm işlemler bittikten sonra sisteminizi yeniden başlatın. eniden başladıktan sonra grep -R . /sys/module/zswap/parameters komutu ile zswap ayarlarınızın aktif olduğunu doğrulayabilirsiniz.)

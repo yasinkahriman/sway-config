@@ -1,0 +1,14 @@
+sudo pacman -S sway foot wofi lxqt-policykit xdg-desktop-portal-wlr xdg-desktop-portal-gtk polkit ttf-dejavu swayidle swaylock wlr-randr
+
+
+Notlar:
+Diğer config dosyada bar süper tuşuna basılı tutarak açılıyor 😁
+
+Tam ekran uygulamalarda ekran koruyucu devreye girmeyecek
+
+Pencereler kenarlıksız ve başlıksız olacak 
+
+Atanan Çözünürlük Kısayolları
+Super + F10: 960x540 (En düşük VRAM kullanımı / ağır oyunlar için)
+Super + F11: 1600x900 (Orta düzey çözünürlük)
+Super + F12: 1920x1080 (Doğal masaüstü çözünürlüğü)

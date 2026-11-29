@@ -1,0 +1,41 @@
+Dikkat Power-profile hangi modu açtıysan aynı kalır; yeniden başlatsan dahi senin değiştirmediğin sürece örneğin performans modunda kalır...
+
+ANLIK CPU PREKANS BİLGİSİ İÇİN Bu Kodu gir:
+watch -n 1 "grep 'cpu MHz' /proc/cpuinfo"
+
+Kurulum:
+sudo pacman -S power-profiles-daemon
+sudo systemctl enable --now power-profiles-daemon
+
+powerprofilesctl set performance
+
+
+1. power-profiles-daemon Tüm Modları ve Kullanımı
+PPD toplamda 3 ana mod sunar:
+Mod
+Açıklama
+Komut
+performance
+İşlemciyi maksimum frekansta tutar, performansı öncelikler.
+powerprofilesctl set performance
+balanced
+Varsayılan mod. Kullanıma göre performans ve tasarrufu dengeler.
+powerprofilesctl set balanced
+power-saver
+Pil / enerji tasarrufu modudur. İşlemci frekansını sınırlar.
+powerprofilesctl set power-saver
+
+Aktif modu görmek ve tüm profilleri listelemek için:
+Bash
+powerprofilesctl
+
+2. Alt Düzey Çekirdek (Kernel CPU Governor) Modları
+Eğer doğrudan Linux çekirdeğinin sunduğu geleneksel işlemci güç yönetimi (cpufreq) modlarını merak ediyorsan, 
+işlemci sürücüne (intel_pstate veya amd-pstate) bağlı olarak çekirdek şu modları destekler:
+performance: İşlemciyi sürekli olabilecek en yüksek saat hızında (clock speed) çalıştırır. Oyunlar ve ağır iş yükleri için idealdir.
+powersave: İşlemciyi mümkün olan en düşük frekansta tutar. (Intel modern işlemcilerde powersave aslında dinamik çalışır, ancak yine de tasarruf odaklıdır).
+schedutil: Çekirdek iş yükü zamanlayıcısına (scheduler) bağlı olarak frekansı anlık ve çok hızlı ölçekler (modern varsayılan moddur).
+ondemand: İş yükü arttıkça frekansı kademeli olarak yükseltir (eski sistemlerde yaygındır).
+conservative: Frekansı ondemand moduna göre daha yavaş ve kademeli artırır/düşürür.
+
+3. lxqt-power

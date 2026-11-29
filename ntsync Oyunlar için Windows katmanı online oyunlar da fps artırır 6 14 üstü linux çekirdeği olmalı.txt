@@ -1,0 +1,3 @@
+Bahsettiğim komut (terminalinize yapıştırın)
+
+echo "ntsync" | sudo tee /etc/modules-load.d/ntsync.conf && sudo modprobe ntsync && grep -q "PROTON_USE_NTSYNC=1" /etc/environment || echo "PROTON_USE_NTSYNC=1" | sudo tee -a /etc/environment

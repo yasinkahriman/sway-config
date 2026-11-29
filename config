@@ -1,0 +1,104 @@
+# Temel tuş: Super (Windows tuşu)
+set $mod Mod4
+
+# Temel uygulamalar
+set $term foot
+set $menu wofi --show drun
+
+# Pencere kenarlıklarını ve başlık çubuklarını gizle
+default_border none
+default_floating_border none
+
+# Türkçe klavye düzeni (Q dizilim; F klavye isterseniz "tr" yerine "tr(f)" yapın)
+input type:keyboard {
+    xkb_layout tr
+    xkb_variant ""
+    xkb_options grp:alt_shift_toggle
+}
+
+# Ekran arka planı (VRAM tasarrufu için düz renk)
+output * bg #1e1e2e solid_color
+
+# Hızlı çözünürlük değiştirme (940MX oyun/masaüstü geçişi)
+bindsym $mod+F10 exec wlr-randr --output eDP-1 --custom-mode 960x540@60Hz
+bindsym $mod+F11 exec wlr-randr --output eDP-1 --custom-mode 1600x900@60Hz
+bindsym $mod+F12 exec wlr-randr --output eDP-1 --mode 1920x1080@60Hz
+
+# Temel kısayollar
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+Shift+q kill
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Sway oturumundan çıkmak istiyor musunuz?' -B 'Evet, çık' 'swaymsg exit'
+
+# Pencere odaklama ve taşıma
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Pencere bölme yönü ve tam ekran
+bindsym $mod+b splith
+bindsym $mod+v splitv
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Space floating toggle
+
+# Çalışma alanları (1-10)
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+
+# Aktif pencereyi çalışma alanına taşıma
+bindsym $mod+Shift+1 move container to workspace number 1
+bindsym $mod+Shift+2 move container to workspace number 2
+bindsym $mod+Shift+3 move container to workspace number 3
+bindsym $mod+Shift+4 move container to workspace number 4
+bindsym $mod+Shift+5 move container to workspace number 5
+bindsym $mod+Shift+6 move container to workspace number 6
+bindsym $mod+Shift+7 move container to workspace number 7
+bindsym $mod+Shift+8 move container to workspace number 8
+bindsym $mod+Shift+9 move container to workspace number 9
+bindsym $mod+Shift+0 move container to workspace number 10
+
+# Durum çubuğu (Varsayılan olarak gizli; Super/Mod4 basılı tutulduğunda görünür)
+bar {
+    mode hide
+    hidden_state hide
+    modifier Mod4
+    position top
+    status_command while date +'%d.%m.%Y %H:%M'; do sleep 5; done
+
+    colors {
+        statusline #ffffff
+        background #11111b
+        inactive_workspace #313244 #1e1e2e #a6adc8
+        focused_workspace #89b4fa #1e1e2e #ffffff
+    }
+}
+
+# Tam ekran uygulamalarda devreye girmeyen ekran kilidi
+exec swayidle -w \
+    inhibit_idle fullscreen \
+    timeout 300 'swaylock -f -c 000000' \
+    timeout 330 'swaymsg "output * power off"' \
+    resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f -c 000000'
+
+# Polkit yetkilendirme aracısı
+exec /usr/bin/lxqt-policykit-agent
+
+# Gerekli portal ve oturum ortam değişkenleri
+exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
