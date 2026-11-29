@@ -1,0 +1,3 @@
+sway wayland pencere yöneticisi için gerekli notlar; 
+oyun için minumun sistem kurulumu.
+nvidia 580xx sürücü drm konfigirasyonu...
